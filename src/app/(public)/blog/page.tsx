@@ -72,7 +72,7 @@ export default async function BlogPage() {
   const { rows, unavailable } = await loadPublishedBlogPosts();
   const view = resolveBlogView(rows, EXTERNAL_BLOG_ARTICLES);
   const posts = view.kind === "internal" ? view.posts : [];
-  const fallbackArticles = view.kind === "fallback" ? EXTERNAL_BLOG_ARTICLES : [];
+  const fallbackArticles = view.kind === "fallback" ? view.articles : [];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -87,8 +87,9 @@ export default async function BlogPage() {
           role="alert"
           className="border-border-muted bg-surface-muted mt-8 rounded-lg border px-4 py-3 text-sm"
         >
-          Internal articles are temporarily unavailable. The guides below are
-          hosted on PlantAI Garden Guide (Blogger).
+          Internal articles are temporarily unavailable.
+          {fallbackArticles.length > 0 &&
+            " The guides below are hosted on PlantAI Garden Guide (Blogger)."}
         </p>
       )}
 
@@ -97,10 +98,10 @@ export default async function BlogPage() {
           <>
             <p className="text-foreground-muted mt-8 text-sm">
               These guides are hosted on our companion Blogger site, PlantAI
-              Garden Guide. Each card opens the original article.
+              Garden Guide. Each title opens the original article.
             </p>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-              {EXTERNAL_BLOG_ARTICLES.map((article) => (
+              {fallbackArticles.map((article) => (
                 <li
                   key={article.href}
                   className="border-border-muted bg-surface flex flex-col rounded-xl border p-5"
@@ -151,7 +152,10 @@ export default async function BlogPage() {
               key={post.slug}
               className="border-border-muted bg-surface overflow-hidden rounded-xl border"
             >
-              <Link href={`/blog/${post.slug}`} className="group block">
+              <Link
+                href={`/blog/${encodeURIComponent(post.slug)}`}
+                className="group block"
+              >
                 {/* Cover thumbnail ONLY when the post actually has one in the
                     DB — never fabricated imagery (task §1). Supabase storage
                     hosts are the only allowed remote source. */}

@@ -32,16 +32,38 @@ export function isUsableBlogRow(value: unknown): value is BlogRow {
   );
 }
 
+/* Keep downstream rendering free of undefined or malformed optional DB values. */
+function normalizeBlogRow(row: BlogRow): BlogRow {
+  return {
+    slug: row.slug.trim(),
+    title: row.title.trim(),
+    excerpt: typeof row.excerpt === "string" ? row.excerpt : null,
+    reading_minutes:
+      typeof row.reading_minutes === "number" &&
+      Number.isFinite(row.reading_minutes)
+        ? row.reading_minutes
+        : null,
+    cover_image_url:
+      typeof row.cover_image_url === "string" &&
+      row.cover_image_url.trim().length > 0
+        ? row.cover_image_url.trim()
+        : null,
+  };
+}
+
 export function resolveBlogView(
   rows: readonly unknown[] | null | undefined,
   fallbackArticles: readonly ExternalArticle[]
 ): BlogView {
   const seenSlugs = new Set<string>();
-  const posts = (rows ?? []).filter(isUsableBlogRow).filter((post) => {
-    if (seenSlugs.has(post.slug)) return false;
-    seenSlugs.add(post.slug);
-    return true;
-  });
+  const posts = (rows ?? [])
+    .filter(isUsableBlogRow)
+    .map(normalizeBlogRow)
+    .filter((post) => {
+      if (seenSlugs.has(post.slug)) return false;
+      seenSlugs.add(post.slug);
+      return true;
+    });
 
   if (posts.length > 0) return { kind: "internal", posts };
 

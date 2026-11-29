@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,14 +35,33 @@ import BlogPage from "@/app/(public)/blog/page";
 import { EXTERNAL_BLOG_ARTICLES } from "@/lib/blog/external-articles";
 import { resolveBlogView } from "@/lib/blog/blog-content";
 
-const pageSource = () =>
-  readFileSync(
-    path.resolve(process.cwd(), "src/app/(public)/blog/page.tsx"),
-    "utf8"
-  );
-
 const count = (html: string, needle: string) =>
   html.split(needle).length - 1;
+
+const escapeHtmlAttribute = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+
+const withMockedExternalArticles = async (
+  articles: typeof EXTERNAL_BLOG_ARTICLES,
+  run: (Page: typeof BlogPage) => Promise<void> | void
+) => {
+  vi.doMock("@/lib/blog/external-articles", () => ({
+    EXTERNAL_BLOG_ARTICLES: articles,
+  }));
+  vi.resetModules();
+  try {
+    const { default: MockedBlogPage } = await import("@/app/(public)/blog/page");
+    await run(MockedBlogPage);
+  } finally {
+    vi.doUnmock("@/lib/blog/external-articles");
+    vi.resetModules();
+  }
+};
 
 const renderBlog = async () => renderToStaticMarkup(await BlogPage());
 
@@ -73,6 +90,7 @@ describe("/blog P0 Supabase-primary and curated fallback", () => {
     expect(html).toContain("Local fixture for the Supabase-primary branch.");
     expect(html).toContain("4 min read");
     expect(html).toContain('alt="Cover image for Browser Primary Fixture"');
+    expect(html).not.toContain('role="alert"');
     for (const article of EXTERNAL_BLOG_ARTICLES) {
       expect(html).not.toContain(article.href);
     }
@@ -87,6 +105,7 @@ describe("/blog P0 Supabase-primary and curated fallback", () => {
     expect(count(html, "plantai-garden-guide.blogspot.com/2026/11/")).toBe(5);
     expect(html).toContain("hosted on our companion Blogger site");
     expect(html).not.toContain("No articles published yet");
+    expect(html).not.toContain('role="alert"');
   });
 
   it("uses the curated fallback when the Supabase query throws", async () => {
@@ -123,9 +142,6 @@ describe("/blog P0 Supabase-primary and curated fallback", () => {
     const html = await renderBlog();
 
     expect(count(html, 'href="/blog/browser-primary-post"')).toBe(1);
-    expect(
-      count(html, '<h2 class="font-semibold group-hover:underline">')
-    ).toBe(1);
     expect(html).not.toContain("Missing slug");
   });
 
@@ -141,14 +157,74 @@ describe("/blog P0 Supabase-primary and curated fallback", () => {
     ]);
     expect(count(html, 'target="_blank"')).toBe(5);
     expect(count(html, 'rel="noopener noreferrer"')).toBe(5);
-    expect(html).toContain(
-      'aria-label="Read Best Low-Light Indoor Plants for Beginners: Easy Care Guide on PlantAI Garden Guide (Blogger, opens in a new tab)"'
-    );
+    for (const article of EXTERNAL_BLOG_ARTICLES) {
+      const label = `Read ${article.title} on PlantAI Garden Guide (Blogger, opens in a new tab)`;
+      expect(html).toContain(`aria-label="${escapeHtmlAttribute(label)}"`);
+    }
   });
 
-  it("keeps an honest empty state when neither source has usable content", () => {
+  it("renders an honest empty state when neither source has usable content", async () => {
     expect(resolveBlogView([], [])).toEqual({ kind: "empty" });
-    expect(pageSource()).toContain("No articles available right now");
-    expect(pageSource()).toContain('role="status"');
+
+    await withMockedExternalArticles([], async (MockedBlogPage) => {
+      const html = await renderToStaticMarkup(await MockedBlogPage());
+
+      expect(html).toContain("No articles available right now");
+      expect(html).toContain('href="/library"');
+      expect(html).toContain('role="status"');
+      expect(html).not.toContain("plantai-garden-guide.blogspot.com");
+      expect(html).not.toContain('role="alert"');
+    });
+  });
+
+  it("renders only the honest empty state when unavailable and fallback is empty", async () => {
+    dbState.mode = "error";
+
+    await withMockedExternalArticles([], async (MockedBlogPage) => {
+      const html = await renderToStaticMarkup(await MockedBlogPage());
+
+      expect(html).toContain("Internal articles are temporarily unavailable");
+      expect(html).not.toContain("guides below");
+      expect(html).toContain("No articles available right now");
+      expect(html).not.toContain("plantai-garden-guide.blogspot.com");
+    });
+  });
+
+  it("normalizes partial rows without rendering an empty reading-time fragment", async () => {
+    dbState.mode = "published";
+    dbState.rows = [{ slug: "partial-row", title: "Partial Row" }];
+
+    const html = await renderBlog();
+
+    expect(html).toContain('href="/blog/partial-row"');
+    expect(html).toContain("Partial Row");
+    expect(html).not.toContain("min read");
+    expect(html).not.toContain("<img");
+  });
+
+  it("encodes hostile slug values in internal hrefs", async () => {
+    dbState.mode = "published";
+    dbState.rows = [{ slug: " hostile/slug?x#y ", title: "Hostile Slug" }];
+
+    const html = await renderBlog();
+
+    expect(html).toContain('href="/blog/hostile%2Fslug%3Fx%23y"');
+    expect(html).toContain("Hostile Slug");
+  });
+
+  it("renders deduplicated fallback articles from the resolved view", async () => {
+    const duplicate = { ...EXTERNAL_BLOG_ARTICLES[0] };
+
+    await withMockedExternalArticles(
+      [EXTERNAL_BLOG_ARTICLES[0], duplicate],
+      async (MockedBlogPage) => {
+        const html = await renderToStaticMarkup(await MockedBlogPage());
+
+        expect(count(html, duplicate.href)).toBe(1);
+        expect(
+          count(html, "plantai-garden-guide.blogspot.com/2026/11/")
+        ).toBe(1);
+      }
+    );
   });
 });
