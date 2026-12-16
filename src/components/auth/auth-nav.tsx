@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { getAuthContext } from "@/lib/auth/session";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
@@ -40,7 +40,7 @@ export async function AuthNav() {
       >
         <span className="truncate">{accountName}</span>
         <span aria-hidden="true" className="text-[10px]">
-          ▾
+          â–¾
         </span>
       </summary>
       <div className="border-border-muted bg-surface absolute right-0 z-20 mt-2 w-56 rounded-lg border p-2 shadow-lg">
@@ -66,3 +66,4 @@ export async function AuthNav() {
     </details>
   );
 }
+

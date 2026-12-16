@@ -29,9 +29,9 @@ Identify plants from photos, get structured care guidance, and save plants to a 
 
 ## Screenshots
 
-| Home | Identify |
-|---|---|
-| ![PlantAI home page](docs/screenshots/home.png) | ![PlantAI identify page](docs/screenshots/identify.png) |
+| Home | Identify | Sign In |
+|---|---|---|
+| ![PlantAI home page](docs/screenshots/home.png) | ![PlantAI identify page](docs/screenshots/identify.png) | ![PlantAI sign in page](docs/screenshots/auth.png) |
 
 ## Why PlantAI
 

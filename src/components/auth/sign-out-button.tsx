@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -58,7 +58,7 @@ export function SignOutButton({
           "hover:bg-brand-50 hover:text-brand-800 rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60"
         }
       >
-        {busy ? "Signing out…" : label}
+        {busy ? "Signing outâ€¦" : label}
       </button>
       {error && (
         <span id={errorId} role="alert" className="text-error text-xs">
@@ -68,3 +68,4 @@ export function SignOutButton({
     </span>
   );
 }
+

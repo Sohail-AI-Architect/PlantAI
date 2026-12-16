@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAuthRedirect } from "@/lib/auth/session";
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 /*
- * /account — real session info + sign-out, protected both by the proxy and
+ * /account â€” real session info + sign-out, protected both by the proxy and
  * by this server-side claims guard. Phase 4 items (profile editing and the
  * "Delete my data" flow) remain honestly listed as pending.
  */
@@ -40,7 +40,7 @@ async function AccountContent() {
         <ul className="text-foreground-muted mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>Profile display name (the profiles table is ready).</li>
           <li>
-            “Delete my data” — a two-step erasure flow that removes your
+            â€œDelete my dataâ€ â€” a two-step erasure flow that removes your
             plants, reminders and saved species, per the documented data
             model.
           </li>
@@ -76,3 +76,4 @@ export default function AccountPage() {
     </div>
   );
 }
+
