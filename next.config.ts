@@ -127,6 +127,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    agentUpgrade: "security",
     /*
      * Phase 2 (API_DOCUMENTATION.md §2.1): the proxy buffers request bodies
      * in memory and caps them at 10 MB by default — smaller than our own
