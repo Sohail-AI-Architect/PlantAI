@@ -1,17 +1,17 @@
-/*
+﻿/*
  * Identification-persistence write control tests (owner decision 2026-11-12).
  *
  * Proves:
- *  1. Missing PLANTAI_PERSISTENCE_ENABLED  → writes disabled.
- *  2. "false" / blank / invalid values     → writes disabled.
- *  3. Only the exact string "true"         → writes enabled (with a valid key+URL).
+ *  1. Missing PLANTAI_PERSISTENCE_ENABLED  â†’ writes disabled.
+ *  2. "false" / blank / invalid values     â†’ writes disabled.
+ *  3. Only the exact string "true"         â†’ writes enabled (with a valid key+URL).
  *  4. Mock identification still succeeds while writes are disabled.
  *  5. No identifications INSERT happens when disabled.
  *  6. No identification_cache UPSERT happens when disabled.
  *  7. No hit_count UPDATE happens when disabled.
  *  8. Read-only in-memory cache behavior still works.
  *
- * The Supabase client is ALWAYS mocked (spy objects) — these tests never
+ * The Supabase client is ALWAYS mocked (spy objects) â€” these tests never
  * touch a real database and perform no network I/O.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -37,7 +37,7 @@ import {
 import type { SpeciesCandidate } from "@/lib/plantnet/types";
 
 /* ------------------------------------------------------------------ */
-/* Environment hygiene — save/restore the real values, never print them */
+/* Environment hygiene â€” save/restore the real values, never print them */
 /* ------------------------------------------------------------------ */
 
 const CONTROLLED_KEYS = [
@@ -64,7 +64,7 @@ afterEach(() => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Spy Supabase client — records every write method call               */
+/* Spy Supabase client â€” records every write method call               */
 /* ------------------------------------------------------------------ */
 
 interface SpyCalls {
@@ -190,7 +190,7 @@ const DISABLED_VALUES = [
   "false",
   "FALSE",
   "False",
-  "true ", // trailing space — not the exact string
+  "true ", // trailing space â€” not the exact string
   " true",
   "TRUE",
   "1",
@@ -199,7 +199,7 @@ const DISABLED_VALUES = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* 1–3: the control itself, at capability AND helper level             */
+/* 1â€“3: the control itself, at capability AND helper level             */
 /* ------------------------------------------------------------------ */
 
 describe("PLANTAI_PERSISTENCE_ENABLED write control", () => {
@@ -247,7 +247,7 @@ describe("PLANTAI_PERSISTENCE_ENABLED write control", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* 5–7: no INSERT / UPSERT / hit-count UPDATE while disabled           */
+/* 5â€“7: no INSERT / UPSERT / hit-count UPDATE while disabled           */
 /* ------------------------------------------------------------------ */
 
 describe("no database writes occur while the control is OFF", () => {
@@ -271,7 +271,7 @@ describe("no database writes occur while the control is OFF", () => {
     // unavailable capability while OFF; even so the helper is given it.
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test-ref.supabase.co";
     process.env.SUPABASE_SECRET_KEY = "sb_secret_fakevaluefortestsonly";
-    const cap = getPersistenceCapability(); // control OFF → unavailable
+    const cap = getPersistenceCapability(); // control OFF â†’ unavailable
     const { client, calls } = makeSpyClient();
     void client;
     const id = await persistIdentification(cap, makePersistInput());
@@ -305,12 +305,12 @@ describe("explicitly enabled (exact 'true'): writes execute against the mocked c
 
   it("enabled but missing privileged key still writes nothing (capability unavailable)", async () => {
     process.env.PLANTAI_PERSISTENCE_ENABLED = "true";
-    // No SUPABASE_SECRET_KEY / legacy key / URL configured → the capability
+    // No SUPABASE_SECRET_KEY / legacy key / URL configured â†’ the capability
     // factory (the route's entry point) returns unavailable; even so the
     // helper is handed that capability and must write nothing.
     const cap = getPersistenceCapability();
     expect(cap.available).toBe(false);
-    const { client, calls } = makeSpyClient();
+    const { calls } = makeSpyClient();
     const id = await persistIdentification(cap, makePersistInput());
     expect(id).toBeNull();
     expect(calls.identificationsInsert).toBe(0);
@@ -337,7 +337,7 @@ describe("mock identification with writes disabled", () => {
     expect(providerResult.topResult.species[0].images).toEqual([]);
 
     // Route behavior with a disabled capability: identificationId falls
-    // back to a generated UUID — response structure unchanged.
+    // back to a generated UUID â€” response structure unchanged.
     const id =
       (await persistIdentification(
         availableCap(client),
@@ -346,7 +346,7 @@ describe("mock identification with writes disabled", () => {
     expect(id).toBe("generated-uuid-fallback");
   });
 
-  it("is deterministic per input (same hash → same top species)", async () => {
+  it("is deterministic per input (same hash â†’ same top species)", async () => {
     const a = await identifyMock({
       images: [new Uint8Array([1])],
       organ: "auto",
@@ -371,7 +371,7 @@ describe("in-memory dedup cache (read-only behavior preserved)", () => {
   beforeEach(() => clearDedupCacheForTests());
   afterEach(() => clearDedupCacheForTests());
 
-  it("putCache → lookupCache round-trips regardless of the write control", () => {
+  it("putCache â†’ lookupCache round-trips regardless of the write control", () => {
     delete process.env.PLANTAI_PERSISTENCE_ENABLED;
     const hash = "d".repeat(64);
     const payload = {
@@ -382,7 +382,7 @@ describe("in-memory dedup cache (read-only behavior preserved)", () => {
       remainingQuota: 4,
       topResult: { species: SPECIES },
       careSummary: null,
-      mockNotice: "Sample data — this result did not come from live Pl@ntNet identification.",
+      mockNotice: "Sample data â€” this result did not come from live Pl@ntNet identification.",
     };
     putCache(hash, "auto", payload);
     const hit = lookupCache(hash, "auto");
@@ -400,10 +400,10 @@ describe("in-memory dedup cache (read-only behavior preserved)", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Stage F1 — identification_cache upsert contract (schema-aligned)     */
+/* Stage F1 â€” identification_cache upsert contract (schema-aligned)     */
 /* ------------------------------------------------------------------ */
 
-describe("Stage F1 — identification_cache upsert payload matches the actual schema", () => {
+describe("Stage F1 â€” identification_cache upsert payload matches the actual schema", () => {
   beforeEach(() => {
     process.env.PLANTAI_PERSISTENCE_ENABLED = "true";
   });
@@ -413,7 +413,7 @@ describe("Stage F1 — identification_cache upsert payload matches the actual sc
     await persistIdentification(availableCap(client), makePersistInput());
     expect(calls.cacheUpsert).toBe(1);
     const payload = calls.lastUpsertPayload!;
-    // Exact column set — migration 000 §3.10 writes (p_hash_variants and id
+    // Exact column set â€” migration 000 Â§3.10 writes (p_hash_variants and id
     // stay at/derived from their schema defaults).
     expect(Object.keys(payload).sort()).toEqual([
       "hit_count",
@@ -430,7 +430,7 @@ describe("Stage F1 — identification_cache upsert payload matches the actual sc
     expect(payload.hit_count).toBe(0);
     expect(typeof payload.last_hit_at).toBe("string");
     expect(Number.isNaN(new Date(payload.last_hit_at as string).getTime())).toBe(false);
-    // The unique index is (p_hash, project, organ) — the conflict target
+    // The unique index is (p_hash, project, organ) â€” the conflict target
     // must name exactly those columns.
     expect(calls.lastUpsertOptions).toEqual({ onConflict: "p_hash,project,organ" });
   });
@@ -441,7 +441,7 @@ describe("Stage F1 — identification_cache upsert payload matches the actual sc
     expect("image_hash" in calls.lastUpsertPayload!).toBe(false);
   });
 
-  it("p_hash_variants is NOT fabricated — left at the schema default '{}'", async () => {
+  it("p_hash_variants is NOT fabricated â€” left at the schema default '{}'", async () => {
     const { client, calls } = makeSpyClient();
     await persistIdentification(availableCap(client), makePersistInput());
     // The implemented hash identity collapses ALL request images into the
@@ -498,10 +498,10 @@ describe("Stage F1 — identification_cache upsert payload matches the actual sc
 });
 
 /* ------------------------------------------------------------------ */
-/* Stage F2 — identifications insert contract (schema-aligned)          */
+/* Stage F2 â€” identifications insert contract (schema-aligned)          */
 /* ------------------------------------------------------------------ */
 
-describe("Stage F2 — identifications insert payload matches the actual schema", () => {
+describe("Stage F2 â€” identifications insert payload matches the actual schema", () => {
   beforeEach(() => {
     process.env.PLANTAI_PERSISTENCE_ENABLED = "true";
   });
@@ -561,10 +561,10 @@ describe("Stage F2 — identifications insert payload matches the actual schema"
 });
 
 /* ------------------------------------------------------------------ */
-/* Stage F1/F2 — single consistent writer (no duplicate writes)          */
+/* Stage F1/F2 â€” single consistent writer (no duplicate writes)          */
 /* ------------------------------------------------------------------ */
 
-describe("Stage F1/F2 — writer consistency (one identity, no contradictions)", () => {
+describe("Stage F1/F2 â€” writer consistency (one identity, no contradictions)", () => {
   beforeEach(() => {
     process.env.PLANTAI_PERSISTENCE_ENABLED = "true";
   });
@@ -592,3 +592,5 @@ describe("Stage F1/F2 — writer consistency (one identity, no contradictions)",
     expect(calls.cacheUpsert).toBe(0);
   });
 });
+
+

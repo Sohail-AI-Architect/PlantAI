@@ -1,20 +1,39 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /*
- * PlantAI design tokens — Phase 1 foundation slice.
- * Brand colors approximate the approved palette in UI_UX_DESIGN.md §2.1
- * (emerald/teal primary on an off-white background). Exact hex refinement
- * is a Phase 3 design-polish task; structure here is final.
+ * PlantAI design tokens.
+ * Light is the default; dark overrides via [data-theme="dark"].
+ * Theme is toggled client-side (ThemeToggle) and persisted in localStorage.
  */
 
 :root {
   --background: #fafaf7;
   --foreground: #1c2a22;
+  --surface: #ffffff;
+  --surface-muted: #f0f4f1;
+  --border-muted: #e2e8e4;
+  --foreground-muted: #5d6b63;
+  --brand-700: #047857;
+  --brand-800: #065f46;
 
   /* Semantic */
   --success: #15803d;
   --warning: #b45309;
   --error: #b91c1c;
+}
+
+html[data-theme="dark"] {
+  --background: #0f1713;
+  --foreground: #e6efe9;
+  --surface: #16211b;
+  --surface-muted: #1b2922;
+  --border-muted: #294036;
+  --foreground-muted: #9ab0a4;
+  --brand-700: #34d399;
+  --brand-800: #6ee7b7;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
 }
 
 @theme inline {
@@ -24,7 +43,7 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
 
-  /* Brand: emerald/teal family (UI_UX_DESIGN.md §2.1) */
+  /* Brand: emerald/teal family */
   --color-brand-50: #ecfdf5;
   --color-brand-100: #d1fae5;
   --color-brand-200: #a7f3d0;
@@ -32,15 +51,15 @@
   --color-brand-400: #34d399;
   --color-brand-500: #10b981;
   --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-800: #065f46;
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
   --color-brand-900: #064e3b;
 
   /* Surfaces */
-  --color-surface: #ffffff;
-  --color-surface-muted: #f0f4f1;
-  --color-border-muted: #e2e8e4;
-  --color-foreground-muted: #5d6b63;
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-muted: var(--border-muted);
+  --color-foreground-muted: var(--foreground-muted);
 
   --font-sans: var(--font-inter);
 }
@@ -48,89 +67,45 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
-/* Visible focus for keyboard users (UI_UX_DESIGN.md §8 accessibility) */
+/* Visible focus for keyboard users */
 :focus-visible {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
 }
 
-/*
- * Long-form typography for the legal/policy pages. Mirrors the blog's
- * reading measure without a plugin dependency: headings, lists, links and
- * tables get sensible defaults, and Tailwind utilities can still override
- * any individual element.
- */
+/* Micro-interactions / motion */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.reveal { animation: fadeUp 420ms ease both; }
+.reveal-delay-1 { animation-delay: 70ms; }
+.reveal-delay-2 { animation-delay: 140ms; }
+.hover-lift { transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.hover-lift:hover { transform: translateY(-2px); }
+.pressable { transition: transform 120ms ease, opacity 160ms ease; }
+.pressable:active { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Long-form typography for legal/policy pages. */
 .legal-prose {
   color: var(--foreground);
   font-size: 0.9375rem;
   line-height: 1.75;
 }
-
-.legal-prose > * + * {
-  margin-top: 1rem;
-}
-
-.legal-prose h2 {
-  margin-top: 2rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.legal-prose h3 {
-  margin-top: 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.legal-prose ul,
-.legal-prose ol {
-  padding-left: 1.25rem;
-}
-
-.legal-prose ul {
-  list-style: disc;
-}
-
-.legal-prose ol {
-  list-style: decimal;
-}
-
-.legal-prose li + li {
-  margin-top: 0.35rem;
-}
-
-.legal-prose a {
-  color: var(--color-brand-700);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.legal-prose a:hover {
-  color: var(--foreground);
-}
-
-.legal-prose strong {
-  font-weight: 600;
-}
-
-.legal-prose table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.legal-prose th,
-.legal-prose td {
-  border: 1px solid var(--color-border-muted);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.legal-prose th {
-  background: var(--color-surface-muted);
-  font-weight: 600;
-}
+.legal-prose > * + * { margin-top: 1rem; }
+.legal-prose h2 { margin-top: 2rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.legal-prose h3 { margin-top: 1.5rem; font-size: 1rem; font-weight: 600; }
+.legal-prose ul, .legal-prose ol { padding-left: 1.25rem; }
+.legal-prose ul { list-style: disc; }
+.legal-prose ol { list-style: decimal; }
+.legal-prose li + li { margin-top: 0.35rem; }
+.legal-prose a { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 2px; }
+.legal-prose a:hover { color: var(--foreground); }
+.legal-prose strong { font-weight: 600; }
+.legal-prose table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.legal-prose th, .legal-prose td { border: 1px solid var(--color-border-muted); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.legal-prose th { background: var(--color-surface-muted); font-weight: 600; }

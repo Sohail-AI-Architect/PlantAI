@@ -1,162 +1,97 @@
-﻿<div align="center">
+﻿# PlantAI — AI Plant Identification & Care Assistant
 
-<img src="public/icon.svg" alt="PlantAI logo" width="96" />
+[![CI](https://github.com/Sohail-AI-Architect/PlantAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sohail-AI-Architect/PlantAI/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://strong-mochi-e3869f.netlify.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](./LICENSE)
 
-# PlantAI
+PlantAI helps people identify plants from photos and get practical care guidance (watering, light, soil, fertilizer). Built with **Next.js + TypeScript + Supabase + Pl@ntNet integration**.
 
-**AI-powered plant identification and care assistant for real-world plant owners.**
+**Live demo:** https://strong-mochi-e3869f.netlify.app
 
-Identify plants from photos, get structured care guidance, and save plants to a personal dashboard — built with a production-minded Next.js + Supabase architecture.
+## What It Solves
 
-[Live App](https://strong-mochi-e3869f.netlify.app) · [Garden Guide Blog](https://plantai-garden-guide.blogspot.com/) · [Report an Issue](https://github.com/Sohail-AI-Architect/PlantAI/issues)
+**Problem:** Plant owners struggle to identify plants and find trustworthy care instructions quickly.
 
-![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Auth_DB_Storage-3FCF8E?logo=supabase&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-300_passing-22C55E)
-![License](https://img.shields.io/badge/license-MIT-green)
+**Solution:** PlantAI combines photo-based identification with a structured plant-care library and account features (save plants, reminders/dashboard flows) in a clean, mobile-friendly web app.
 
-</div>
+## Screenshots (Phase-2 UI)
 
----
-
-## Live Demo
-
-- **Product app:** https://strong-mochi-e3869f.netlify.app
-- **Plant care blog:** https://plantai-garden-guide.blogspot.com/
-
-## Screenshots
-
-| Home | Identify | Sign In |
+| Home (Light) | Home (Dark) | Identify Flow |
 |---|---|---|
-| ![PlantAI home page](docs/screenshots/home.png) | ![PlantAI identify page](docs/screenshots/identify.png) | ![PlantAI sign in page](docs/screenshots/auth.png) |
+| ![Home light](docs/screenshots/home-light.png) | ![Home dark](docs/screenshots/home-dark.png) | ![Identify page](docs/screenshots/identify.png) |
 
-## Why PlantAI
+## Key Features
 
-Plant owners often know what a plant looks like but not what it needs. PlantAI combines plant identification, a curated care library, and a user dashboard into one practical web app.
-
-It is built as a client-ready product foundation: typed APIs, validation, auth, rate limiting, safe environment handling, and a tested identification pipeline.
-
-## Core Features
-
-- **Plant identification flow** — upload or capture 1–3 photos and receive ranked species matches with confidence/service metadata.
-- **Camera capture** — in-browser camera support with graceful fallback to file upload.
-- **On-device image optimization** — large images are resized/re-encoded in the browser before upload for better performance.
-- **Pl@ntNet-compatible provider pipeline** — mock provider by default; live Pl@ntNet provider is implemented behind explicit owner-gated env configuration.
-- **Plant library** — curated houseplant catalog with species detail pages, care guidance, and attributed photography.
-- **Authentication** — Supabase Google OAuth flow (PKCE + SSR cookies) with protected user areas.
-- **Saved plants & dashboard** — signed-in users can save identification results and manage their plant workspace.
-- **Security & reliability** — Zod validation, rate limiting, CSP/security headers, server-only secrets, and safe persistence controls.
-- **SEO-ready** — metadata, sitemap, robots, Open Graph, JSON-LD, and responsive UI.
+- **AI plant identification flow** (image upload/camera flow + provider abstraction; mock/live modes).
+- **Plant care library** with practical guidance pages.
+- **Auth & user area:** sign up/sign in/reset flows, saved plants, dashboard/account pages (Supabase).
+- **Dark/Light theme toggle** (system preference + `localStorage` persistence).
+- **Modern UX polish:** responsive layout, smooth micro-interactions/animations, and `prefers-reduced-motion` support.
+- **Reliability/security:** server-side validation, rate-limiting controls, env-based config, no secrets in repo.
 
 ## Architecture
 
-```text
-User (browser)
-  -> Next.js App Router UI (public/auth/user pages)
-  -> /api/identify (Route Handler)
-       1. Parse + validate request (Zod, file/type/size checks)
-       2. Resolve user/session (Supabase SSR)
-       3. Apply rate limit (hashed identity)
-       4. Hash images + dedup cache lookup
-       5. Provider identify (mock by default / live Pl@ntNet when explicitly enabled)
-       6. Normalize species + confidence bands
-       7. Resolve care summary from plant library
-       8. Optional persistence (only when PLANTAI_PERSISTENCE_ENABLED=true)
-       9. Return structured JSON + rate headers
-  -> Supabase (Auth / Postgres / Storage)
+```mermaid
+flowchart LR
+  U[User] --> UI[Next.js App Router UI]
+  UI --> API[/api/identify/]
+  API --> VAL[Validation + Rate Limit + Image Checks]
+  VAL --> PROVIDER[PlantNet Provider\nmock/live]
+  PROVIDER --> NORM[Normalize Result]
+  NORM --> DB[(Supabase\nread/persist rules)]
+  UI --> AUTH[Supabase Auth]
+  AUTH --> DB
+  UI --> PAGES[Library / Saved Plants / Dashboard]
 ```
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, Tailwind CSS 4 |
-| Language | TypeScript (strict) |
-| Backend/Data | Next.js Route Handlers, Supabase (Postgres/Auth/Storage) |
-| AI Integration | Pl@ntNet-compatible provider adapter (mock default, live provider implemented) |
-| Validation | Zod |
-| Testing | Vitest (300 passing tests) |
-| Quality | ESLint, Prettier, TypeScript typecheck |
-| Deployment | Netlify (live) |
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- **Backend/App:** Next.js Route Handlers + Server Actions
+- **Data/Auth:** Supabase
+- **AI/Identification:** Pl@ntNet provider integration (mock/live modes)
+- **Testing/CI:** Vitest + GitHub Actions
 
-## Local Development
-
-### Prerequisites
-- Node.js 20+ (Node 24 recommended)
-- npm
-
-### Setup
+## Quick Start
 
 ```bash
-git clone https://github.com/Sohail-AI-Architect/PlantAI.git
-cd PlantAI
 npm install
 cp .env.example .env.local
+# fill required public Supabase vars (and PlantNet key for live mode)
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-The app runs in **mock identification mode** by default, so you can explore the UI and identification flow without live Pl@ntNet credentials.
-
 ## Environment Variables
 
-Copy `.env.example` to `.env.local`. Never commit real secrets.
+See `.env.example` for placeholders. Common keys:
+- `NEXT_PUBLIC_SITE_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `PLANTNET_API_KEY` (server-only, for live mode)
+- `PLANTNET_MODE` (`mock` or `live`)
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for metadata/SEO |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (public) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (public) |
-| `SUPABASE_SECRET_KEY` | Server-only Supabase secret key |
-| `PLANTNET_API_KEY` | Server-only Pl@ntNet API key (only used for live mode) |
-| `PLANTNET_MODE` | `mock` (default) or `live` (requires valid key + explicit owner decision) |
-| `PLANTAI_PERSISTENCE_ENABLED` | `false` by default; set `true` only when persistence is intentionally enabled |
-| `IP_HASH_SALT` | Server-only salt for privacy-preserving rate-limit hashing |
+> Never commit real secrets. `.env.local` is ignored.
 
-## Quality Checks
+## Tests / Verification
 
 ```bash
+npm run lint
 npm run typecheck
 npm test
 npm run build
 ```
 
-Verified locally during this upgrade: **typecheck passed**, **300/300 tests passed**, **production build passed**.
+CI runs typecheck, tests, and build (see `.github/workflows/ci.yml`).
 
-## Security & Safety Notes
+## Security Notes
 
-- Supabase publishable keys are public-by-design; secret keys remain server-only.
-- Live plant identification is **not** enabled by an API key alone. It requires `PLANTNET_MODE=live` and a valid server-only `PLANTNET_API_KEY`.
-- Identification persistence is disabled by default and only runs when `PLANTAI_PERSISTENCE_ENABLED=true`.
-- The API returns structured, user-safe errors and never exposes raw upstream secrets.
-- Raw client IPs are not stored in plaintext for rate limiting (salted hash).
-
-## Project Status
-
-- Live deployment: **Active** (Netlify)
-- Identification pipeline: **Working** (mock default)
-- Live Pl@ntNet mode: **Implemented, owner-gated**
-- Identification persistence: **Implemented, disabled by default**
-- Tests: **300 passing (Vitest)**
-
-## Roadmap
-
-- Production owner verification for live Pl@ntNet activation
-- Persistence rollout after owner-approved DB migration gate
-- My Plants / reminders / richer account features
-- Additional plant library species and content
-
-## Author
-
-**Sohail Nawaz** — AI Architect / Agentic AI Developer  
-GitHub: https://github.com/Sohail-AI-Architect  
-Portfolio: https://potfolio-ten-smoky.vercel.app/
+- Secrets stay in env vars; no secrets committed.
+- Supabase keys are separated by public/server usage.
+- Identify API includes validation and rate-limit controls.
+- Auth/session handling uses server-side verification.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+MIT — see [LICENSE](./LICENSE).
