@@ -1,4 +1,4 @@
-﻿# PlantAI — AI Plant Identification & Care Assistant
+# PlantAI — AI Plant Identification & Care Assistant
 
 [![CI](https://github.com/Sohail-AI-Architect/PlantAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Sohail-AI-Architect/PlantAI/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://strong-mochi-e3869f.netlify.app)
@@ -9,6 +9,12 @@
 PlantAI helps people identify plants from photos and get practical care guidance (watering, light, soil, fertilizer). Built with **Next.js + TypeScript + Supabase + Pl@ntNet integration**.
 
 **Live demo:** https://strong-mochi-e3869f.netlify.app
+
+## Try the demo
+
+Try the demo flow with a plant photo you have permission to use. Compare the identification result with the care guidance and review the optional persistence settings.
+
+[Open the demo](https://strong-mochi-e3869f.netlify.app) · [Inspect CI runs](https://github.com/Sohail-AI-Architect/PlantAI/actions)
 
 ## What It Solves
 
@@ -53,6 +59,24 @@ flowchart LR
 - **Data/Auth:** Supabase
 - **AI/Identification:** Pl@ntNet provider integration (mock/live modes)
 - **Testing/CI:** Vitest + GitHub Actions
+
+<details>
+<summary>Blank configuration checklist</summary>
+
+Copy only the settings you need into local environment files. Keep credentials outside Git.
+
+| Template | Variable | Local value |
+| --- | --- | --- |
+| [.env.example](.env.example) | `NEXT_PUBLIC_SITE_URL` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_SUPABASE_URL` | |
+| [.env.example](.env.example) | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | |
+| [.env.example](.env.example) | `SUPABASE_SECRET_KEY` | |
+| [.env.example](.env.example) | `PLANTNET_MODE` | |
+| [.env.example](.env.example) | `PLANTNET_API_KEY` | |
+| [.env.example](.env.example) | `PLANTAI_PERSISTENCE_ENABLED` | |
+| [.env.example](.env.example) | `IP_HASH_SALT` | |
+
+</details>
 
 ## Quick Start
 
